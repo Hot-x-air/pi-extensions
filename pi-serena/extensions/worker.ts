@@ -65,7 +65,7 @@ os.environ.setdefault("SERENA_USAGE_REPORTING", "false")
 try:
     from serena.agent import SerenaAgent
     from serena.config.context_mode import SerenaAgentContext
-    from serena.config.serena_config import SerenaConfig, LanguageBackend
+    from serena.config.serena_config import SerenaConfig, LanguageBackend, AgentInterface
 except Exception as exc:
     print(json.dumps({"id": None, "ok": False, "error": f"Failed to import Serena: {type(exc).__name__}: {exc}"}), flush=True)
     raise
@@ -102,6 +102,8 @@ def env_flag(name: str, default: bool) -> bool:
 
 def load_bridge_config() -> SerenaConfig:
     config = SerenaConfig.from_config_file()
+    # This adapter calls named tools, not the user's independent REPL interface.
+    config.agent_interface = AgentInterface.TOOLS
     # Pi keeps one worker per process/session. Keep dashboard available by default,
     # but do not open browser tabs unless explicitly requested.
     config.web_dashboard = env_flag("SERENA_BRIDGE_WEB_DASHBOARD", True)
