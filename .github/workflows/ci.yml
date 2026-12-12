@@ -30,10 +30,11 @@ jobs:
       # URL must carry an `integrity` hash — otherwise npm ci installs an
       # unverifiable tarball. Runs after checkout (it was originally placed
       # before checkout and scanned an empty workspace, i.e. never ran).
-      - name: Verify lockfile integrity coverage
+      - name: Verify supply-chain guards
         run: |
           python3 - <<'EOF'
-          import json, glob, sys
+          import json, glob, sys, re
+          from pathlib import Path
           bad = []
           for lp in sorted(glob.glob('*/package-lock.json')):
               for name, node in json.load(open(lp)).get('packages', {}).items():
@@ -42,7 +43,9 @@ jobs:
           if bad:
               print("Lockfile entries missing integrity:"); [print(" -", b) for b in bad]
               sys.exit(1)
-          print(f"All lockfile entries carry integrity hashes.")
+          publish = re.search(r"(?m)^      - name: Publish\n        if: (.+)$", Path('.github/workflows/ci.yml').read_text())
+          assert publish and publish.group(1) == "github.repository == 'bacnh85/pi-extensions' && github.ref == 'refs/heads/main' && github.event_name == 'push'", 'Publishing must stay in the upstream repository on main pushes'
+          print("Lockfile integrity and upstream-only publishing checks pass.")
           EOF
 
       # Release drift report: for every package, confirm the committed version is
@@ -249,7 +252,7 @@ jobs:
         run: ${{ matrix.test-command }}
 
       - name: Publish
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.repository == 'bacnh85/pi-extensions' && github.ref == 'refs/heads/main' && github.event_name == 'push'
         shell: bash
         run: |
           PKG=$(node -p "require('./package.json').name")
