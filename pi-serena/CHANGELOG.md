@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1-hotx.1 (2026-12-12)
+
+- Select classic named tools in the bridge process without changing another client's global REPL preference.
+- Use Serena 2.1 backend objects for status identifiers and resolve environment overrides through the SDK registry, rejecting unknown backends.
+- Add a native SDK status and symbol check, separate from the mock-backed suite.
+- Align the stale lockfile package version with the fork release.
+
 ## 0.10.0 (2026-10-10)
 
 - **Deferred tool tier** (ceulen pattern): all 20 `serena_*` tools now register `exposure: "deferred"` — not declared to the model until `tool_search` loads them (they stay callable via `ctx.executeTool`/codemode). The package now force-activates `tool_search` in `session_start` when it defers tools (pi only auto-activates discovery for MCP servers). Unit tests pin the exposure flags and the activation branches. `isSerenaActive` now also matches an active `tool_search`, so the Serena-first guidance and strict-mode miss blocking keep working while serena tools are deferred (until loaded).
