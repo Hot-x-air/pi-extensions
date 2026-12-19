@@ -65,7 +65,8 @@ os.environ.setdefault("SERENA_USAGE_REPORTING", "false")
 try:
     from serena.agent import SerenaAgent
     from serena.config.context_mode import SerenaAgentContext
-    from serena.config.serena_config import SerenaConfig, LanguageBackend
+    from serena.config.serena_config import SerenaConfig, AgentInterface
+    from serena.language_backend import LanguageBackendRegistry
 except Exception as exc:
     print(json.dumps({"id": None, "ok": False, "error": f"Failed to import Serena: {type(exc).__name__}: {exc}"}), flush=True)
     raise
@@ -102,16 +103,16 @@ def env_flag(name: str, default: bool) -> bool:
 
 def load_bridge_config() -> SerenaConfig:
     config = SerenaConfig.from_config_file()
+    # This adapter calls named tools, not the user's independent REPL interface.
+    config.agent_interface = AgentInterface.TOOLS
     # Pi keeps one worker per process/session. Keep dashboard available by default,
     # but do not open browser tabs unless explicitly requested.
     config.web_dashboard = env_flag("SERENA_BRIDGE_WEB_DASHBOARD", True)
     config.web_dashboard_open_on_launch = env_flag("SERENA_BRIDGE_OPEN_DASHBOARD", False)
-    # SERENA_LANGUAGE_BACKEND selects the code-intelligence backend at worker startup.
-    # Unset = Serena's default (LSP). Invalid values raise LanguageBackend.from_str's
-    # ValueError, surfaced on worker start rather than silently falling back.
+    # Override only this worker; the registry rejects unknown backend names.
     backend = os.environ.get("SERENA_LANGUAGE_BACKEND")
     if backend:
-        config.language_backend = LanguageBackend.from_str(backend)
+        config.language_backend = LanguageBackendRegistry.get_instance().resolve(backend)
     return config
 
 
@@ -208,7 +209,7 @@ def handle(req: dict[str, Any]) -> dict[str, Any]:
             data["activeTools"] = agent.get_active_tool_names()
             active_project = agent.get_active_project()
             data["activeProject"] = str(active_project.project_root) if active_project else None
-            data["languageBackend"] = agent.get_language_backend().value
+            data["languageBackend"] = agent.get_language_backend().get_key()
             data["dashboardUrl"] = agent.get_dashboard_url()
         return data
 

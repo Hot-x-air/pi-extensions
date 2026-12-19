@@ -1,6 +1,6 @@
 {
   "name": "@bacnh85/pi-serena",
-  "version": "0.10.1",
+  "version": "0.10.1-hotx.1",
   "description": "Pi extension that provides Serena semantic code tools through a persistent worker.",
   "license": "MIT",
   "publishConfig": {
@@ -44,7 +44,8 @@
     "tsx": "^4.22.4"
   },
   "scripts": {
-    "test": "cd extensions && npx mocha"
+    "test": "cd extensions && npx mocha && node --test interface.test.mjs",
+    "test:native": "tsx extensions/native.test.mjs"
   },
   "overrides": {
     "serialize-javascript@>=5.0.0 <7.0.5": "^7.0.5",

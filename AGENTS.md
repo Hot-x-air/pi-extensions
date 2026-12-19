@@ -95,9 +95,10 @@ Check the package's `test` script rather than guessing.
 
 `.github/workflows/ci.yml`: push to main / PRs / manual dispatch, Linux
 `ubuntu-latest`; `dorny/paths-filter` builds a dynamic matrix so only affected
-packages test; on main each changed package publishes to npm if its version
-differs. Pi SDK peer caps: see `docs/pi-version-bumps.md` for the bump
-procedure (including the nested-lockfile integrity backfill).
+packages test; on upstream main (`bacnh85/pi-extensions`) each changed package
+publishes to npm if its version differs. Forks run checks without publishing.
+Pi SDK peer caps: see `docs/pi-version-bumps.md` for the bump procedure (including
+the nested-lockfile integrity backfill).
 
 ## Development discipline (ponytail)
 
@@ -131,4 +132,5 @@ shortcuts with a `ponytail:` comment. Non-trivial logic leaves one runnable chec
 
 ## Release process
 
-See `docs/release.md` — bump the version, merge to main, publish workflow handles npm.
+See `docs/release.md` for version metadata, checks and PR delivery. The publish
+workflow handles npm only for upstream `bacnh85/pi-extensions`, never forks.

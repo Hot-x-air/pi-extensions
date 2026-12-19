@@ -10,11 +10,11 @@ Models intermittently confuse Serena's two symbol keys. `serena_find_symbol` and
 
 ## Install
 
-```bash
-pi install npm:@bacnh85/pi-serena
-```
+This fork targets Serena 2.1. Its worker selects classic named tools for its own process, without changing the global configuration used by other Serena clients.
 
-After install or update, restart Pi or run `/reload` in an existing Pi session.
+For local testing of this checkout's changes, install `./pi-serena` from the repository root with `pi install ./pi-serena` or `pi-bolt install ./pi-serena`. If the upstream registry source is already listed, remove it first to avoid duplicate tool registrations. On managed machines, change the canonical package source instead of editing generated settings.
+
+After install or update, restart Pi or run `/reload` in an existing Pi session. Pi and Pi-Bolt share the agent directory by default; configure the package once and check both clients.
 
 ## Tools
 
@@ -115,6 +115,18 @@ The persistent Pi worker keeps one Serena bridge process per Pi process/session.
 ## Changelog
 
 See [CHANGELOG.md](CHANGELOG.md) for release history.
+
+## Development checks
+
+Run the locked package suite with `npm ci` followed by `npm test` from this directory. That suite uses mocks; it does not prove compatibility with an installed Serena SDK.
+
+The separate native gate needs an existing Serena 2.1 installation and an owned TypeScript/LSP fixture project. Configure the fixture for TypeScript and add `proof.ts` containing `export function nativeBridgeProof(): number { return 7; }`, then run:
+
+```bash
+npm run test:native -- /absolute/path/to/fixture
+```
+
+This gate uses the real worker client to refuse an invalid backend, start an LSP worker, verify classic named tools and resolve the fixture symbol. It disables the dashboard for its worker and stops that worker on exit. It is not part of the default mock-backed suite.
 
 ## Worker protocol
 
